@@ -156,7 +156,6 @@ export function AboutCredential({ about, settings }: Props) {
                       sizes="(max-width: 860px) 100px, 120px"
                       decorative
                     />
-                    <span className={styles.holo} aria-hidden="true" />
                   </div>
                   <div className={styles.who}>
                     <span className={styles.fine}>name</span>
