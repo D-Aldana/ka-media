@@ -1,0 +1,221 @@
+/* A broadcast lower third: score bug left, crawl right, wiping in from the
+   left the way a graphic comes on air. */
+.chyron {
+  --live: #e24b4a;
+  display: flex;
+  align-items: stretch;
+  height: 64px;
+  margin: 0 var(--pad);
+  font-family: var(--font-mono);
+  animation: wipe 0.9s var(--ease) 0.2s both;
+}
+
+.bug {
+  flex: none;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  min-width: 280px;
+  border: 1px solid var(--line-2);
+}
+
+.top {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  background: var(--fg);
+  color: var(--bg);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+}
+
+.name {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+}
+
+.gp {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 12px;
+  border-left: 1px solid var(--line-2);
+  font-size: 15px;
+}
+
+.unit {
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 12px;
+  font-size: 12px;
+  color: var(--mute);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.where {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--live);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.clock {
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.crawl {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-top: 1px solid var(--line-2);
+  border-bottom: 1px solid var(--line-2);
+  font-size: 13px;
+  color: var(--mute);
+}
+
+/* Two identical copies side by side; -50% lands exactly on the second. */
+.belt {
+  display: flex;
+  width: max-content;
+  animation: crawl calc(var(--items) * 4.5s) linear infinite;
+}
+
+/* Hover or keyboard focus holds the crawl still long enough to read or click. */
+.crawl:hover .belt,
+.crawl:focus-within .belt {
+  animation-play-state: paused;
+}
+
+.list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px;
+  transition: color 0.3s var(--ease);
+}
+
+.item:hover {
+  color: var(--fg);
+}
+
+.tag {
+  padding: 1px 6px;
+  border: 1px solid var(--line-2);
+  font-size: 11px;
+  color: var(--fg);
+}
+
+.title {
+  font-family: var(--font-sans);
+  color: var(--fg);
+}
+
+.stat {
+  color: var(--fg);
+}
+
+.sep {
+  padding: 0 20px;
+  color: var(--line-2);
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes crawl {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* On a phone the bug takes the full width and the crawl runs beneath it. */
+@media (max-width: 860px) {
+  .chyron {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .bug {
+    min-width: 0;
+    height: 64px;
+  }
+
+  .crawl {
+    height: 36px;
+    border-top: 0;
+    border-left: 1px solid var(--line-2);
+    border-right: 1px solid var(--line-2);
+    font-size: 12px;
+  }
+}
+
+/* No wipe, no pulse, no crawl: the list becomes a row you can scroll. */
+@media (prefers-reduced-motion: reduce) {
+  .chyron,
+  .dot,
+  .belt {
+    animation: none;
+  }
+
+  .crawl {
+    overflow-x: auto;
+  }
+
+  .list[aria-hidden] {
+    display: none;
+  }
+}

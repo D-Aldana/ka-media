@@ -16,7 +16,12 @@ export default async function HomePage() {
     <PageTransition>
       <div className={styles.page} data-route="home">
         <JsonLd settings={settings} about={home.about} />
-        <Hero featured={home.featured} settings={settings} />
+        <Hero
+          featured={home.featured}
+          settings={settings}
+          total={home.total}
+          crawl={home.crawl}
+        />
         <SportTiles sports={home.sports} />
         {home.latest && <LatestGame game={home.latest} settings={settings} />}
         <AboutCredential about={home.about} settings={settings} />

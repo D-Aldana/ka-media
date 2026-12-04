@@ -1,5 +1,5 @@
 .section {
-  padding: 120px var(--pad);
+  padding: 88px var(--pad) 120px;
 }
 
 .head {
@@ -79,7 +79,7 @@
 
 @media (max-width: 860px) {
   .section {
-    padding: 72px var(--pad);
+    padding: 56px var(--pad) 72px;
   }
 
   .head {
