@@ -161,6 +161,39 @@
   color: var(--line-2);
 }
 
+/* The bug pinned to the corner once the hero has scrolled away. */
+.dock {
+  position: fixed;
+  left: var(--pad);
+  bottom: 24px;
+  z-index: 30;
+  display: flex;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: inherit;
+  font-family: var(--font-mono);
+  text-align: left;
+  cursor: pointer;
+  clip-path: inset(0 100% 0 0);
+  visibility: hidden;
+  transition:
+    clip-path 0.6s var(--ease),
+    visibility 0s linear 0.6s;
+}
+
+.dock[data-docked] {
+  clip-path: inset(0 0 0 0);
+  visibility: visible;
+  transition: clip-path 0.6s var(--ease);
+}
+
+.dock:focus-visible {
+  outline: 1px solid var(--fg);
+  outline-offset: 3px;
+}
+
 @keyframes wipe {
   from {
     clip-path: inset(0 100% 0 0);
@@ -194,6 +227,14 @@
     height: 64px;
   }
 
+  .dock {
+    bottom: 16px;
+  }
+
+  .dock .bug {
+    min-width: 240px;
+  }
+
   .crawl {
     height: 36px;
     border-top: 0;
@@ -213,6 +254,11 @@
 
   .crawl {
     overflow-x: auto;
+  }
+
+  .dock,
+  .dock[data-docked] {
+    transition: none;
   }
 
   .list[aria-hidden] {

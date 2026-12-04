@@ -1,5 +1,5 @@
 .page {
-  animation: pageIn 0.8s var(--ease) both;
+  animation: pageIn 0.8s var(--ease) backwards;
 }
 
 @keyframes pageIn {
