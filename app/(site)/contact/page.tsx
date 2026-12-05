@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fragment, type CSSProperties } from "react";
+import { Fragment } from "react";
 
 import { FaqSchema } from "@/components/site/JsonLd";
 import { PageTransition } from "@/components/site/PageTransition";
@@ -9,6 +9,7 @@ import { getContactPage, getSettings } from "@/lib/content";
 import { ogImage } from "@/lib/image";
 import type { FaqItem } from "@/lib/types";
 
+import { FrameStrip } from "./FrameStrip";
 import styles from "./page.module.css";
 
 /** Used until Krystien writes his own copy in the Studio. */
@@ -115,19 +116,7 @@ export default async function ContactPage() {
           <p className={styles.blurb}>{contact.intro ?? DEFAULTS.intro}</p>
         </header>
 
-        <ul className={styles.strip}>
-          {frames
-            .filter((frame) => frame.value)
-            .map((frame, index) => (
-              <li
-                key={frame.label}
-                className={styles.cell}
-                style={{ "--i": index } as CSSProperties}
-              >
-                <Frame {...frame} />
-              </li>
-            ))}
-        </ul>
+        <FrameStrip frames={frames.filter((frame) => frame.value)} />
 
         <section className={styles.faq}>
           <span className={styles.label}>faq</span>
@@ -157,35 +146,4 @@ function Headline({ text }: { text: string }) {
         {line}
       </Fragment>
     ));
-}
-
-type FrameProps = {
-  label: string;
-  value: string;
-  note: string;
-  href: string | null;
-};
-
-function Frame({ label, value, note, href }: FrameProps) {
-  const body = (
-    <>
-      <span className={styles.label}>{label}</span>
-      <span className={styles.value}>{value}</span>
-      <span className={styles.note}>{note}</span>
-    </>
-  );
-
-  const web = href?.startsWith("http");
-
-  return href ? (
-    <a
-      href={href}
-      className={styles.frame}
-      {...(web ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-    >
-      {body}
-    </a>
-  ) : (
-    <div className={styles.frame}>{body}</div>
-  );
 }

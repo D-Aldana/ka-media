@@ -86,6 +86,106 @@ a.frame:focus-visible {
   background: color-mix(in srgb, var(--tile) 84%, var(--fg));
 }
 
+/* The About page's viewfinder, reused: --vf-spread pushes each bracket out
+   from its corner. Re-registered here since that sheet may not be loaded. */
+@property --vf-spread {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.viewfinder {
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  opacity: 0;
+  --vf-spread: 14px;
+  transition:
+    opacity 0.2s cubic-bezier(0.3, 0, 1, 1),
+    --vf-spread 0.2s cubic-bezier(0.3, 0, 1, 1);
+}
+
+.bracket {
+  position: absolute;
+  width: 16px;
+  aspect-ratio: 1;
+  border: 0 solid var(--fg);
+  transform: translate(
+    calc(var(--sx) * var(--vf-spread)),
+    calc(var(--sy) * var(--vf-spread))
+  );
+}
+
+.tl { top: 0; left: 0; --sx: -1; --sy: -1; border-width: 2px 0 0 2px; }
+.tr { top: 0; right: 0; --sx: 1; --sy: -1; border-width: 2px 2px 0 0; }
+.bl { bottom: 0; left: 0; --sx: -1; --sy: 1; border-width: 0 0 2px 2px; }
+.br { bottom: 0; right: 0; --sx: 1; --sy: 1; border-width: 0 2px 2px 0; }
+
+/* The lock outlives the hover; it only moves when another frame is picked. */
+.frame[data-locked] .viewfinder {
+  opacity: 1;
+  --vf-spread: 0px;
+  animation: hunt 0.45s var(--ease) both;
+}
+
+.frame[data-locked] .bracket {
+  animation: confirm 0.4s ease-out 0.4s both;
+}
+
+/* One frame, taken: a quick exposure flash once focus is confirmed. */
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--fg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.frame[data-locked]::after {
+  animation: flash 0.5s ease-out 0.42s;
+}
+
+@keyframes hunt {
+  from {
+    opacity: 0;
+    --vf-spread: 22px;
+  }
+  25% {
+    opacity: 1;
+  }
+  55% {
+    --vf-spread: -5px;
+  }
+  78% {
+    --vf-spread: 3px;
+  }
+  to {
+    opacity: 1;
+    --vf-spread: 0px;
+  }
+}
+
+@keyframes confirm {
+  0%,
+  100% {
+    border-color: var(--fg);
+  }
+  15%,
+  60% {
+    border-color: var(--live);
+  }
+}
+
+@keyframes flash {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 .faq {
   display: flex;
   flex-direction: column;
@@ -136,8 +236,26 @@ a.frame:focus-visible {
   animation-delay: 0.06s;
 }
 
-.intro > *:nth-child(2) {
-  animation-delay: 0.16s;
+/* The headline racks into focus instead of rising. */
+.intro > .headline {
+  animation: rack 0.9s var(--ease) 0.16s both;
+}
+
+@keyframes rack {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: scale(1.03);
+  }
+  60% {
+    opacity: 1;
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
 }
 
 .intro > *:nth-child(3) {
@@ -191,6 +309,14 @@ a.frame:focus-visible {
     min-height: 0;
     gap: 8px;
     padding: 20px;
+  }
+
+  .viewfinder {
+    inset: 5px;
+  }
+
+  .bracket {
+    width: 12px;
   }
 
   .value {
