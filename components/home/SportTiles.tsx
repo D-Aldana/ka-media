@@ -54,8 +54,8 @@ export function SportTiles({ sports }: { sports: SportSummary[] }) {
                 className={styles.media}
                 sizes={
                   i === 0
-                    ? "(max-width: 860px) 270px, (max-width: 1440px) 64vw, 880px"
-                    : "(max-width: 860px) 270px, (max-width: 1440px) 32vw, 440px"
+                    ? "(max-width: 860px) calc(100vw - 32px), (max-width: 1440px) 64vw, 880px"
+                    : "(max-width: 860px) calc(100vw - 32px), (max-width: 1440px) 32vw, 440px"
                 }
               />
               <span className={styles.scan} aria-hidden />

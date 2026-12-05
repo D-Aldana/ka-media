@@ -312,7 +312,7 @@
   }
 }
 
-/* ---------- Mobile: a swipe row, the snapped feed goes on air ---------- */
+/* ---------- Mobile: a stack, the feed at mid-screen goes on air ---------- */
 
 @media (max-width: 860px) {
   .section {
@@ -331,33 +331,27 @@
   .wall,
   .wall[data-feeds] {
     display: flex;
+    flex-direction: column;
     aspect-ratio: auto;
-    gap: 12px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    margin: 0 calc(var(--pad) * -1);
-    padding: 0 var(--pad);
-    /* Without this the first tile snaps flush to the screen edge, past the
-       padding the row sets for itself. */
-    scroll-padding-inline: var(--pad);
-    scrollbar-width: none;
-  }
-
-  .wall::-webkit-scrollbar {
-    display: none;
   }
 
   .tile {
-    width: 270px;
+    aspect-ratio: 3 / 2;
+  }
+
+  .wall > :first-child {
     aspect-ratio: 4 / 5;
-    flex-shrink: 0;
-    scroll-snap-align: start;
   }
 
   .name,
   .wall > :first-child .name {
-    font-size: 26px;
+    font-size: 28px;
     letter-spacing: -1px;
+  }
+
+  .wall > :first-child .name {
+    font-size: 36px;
+    letter-spacing: -1.4px;
   }
 
   .gp {

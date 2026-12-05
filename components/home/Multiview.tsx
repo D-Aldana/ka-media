@@ -20,7 +20,7 @@ const MOBILE = "(max-width: 860px)";
  * Drives the multiview's motion. The markup works without it: monitors render
  * powered on, with real counts and a still timecode. This adds the power-on
  * as the wall scrolls in, the count-up, the running timecode while it's on
- * screen, and — on touch, where there's no hover — puts the snapped feed on air.
+ * screen, and — on touch, where there's no hover — puts the feed at mid-screen on air.
  */
 export function Multiview({ children, className, feeds }: Props) {
   const ref = useRef<HTMLDivElement>(null);
@@ -86,33 +86,28 @@ export function Multiview({ children, className, feeds }: Props) {
       if (on && !reduce && !document.hidden) frame = requestAnimationFrame(runClock);
     };
 
+    // A zero-height band across the middle of the screen: at most one feed
+    // is in it, and on touch that one is on air.
+    const crossing = new Set<HTMLElement>();
     const pickAir = () => {
-      if (!mobile.matches || !live) {
-        tiles.forEach((tile) => delete tile.dataset.air);
-        return;
-      }
-      const edge =
-        wall.getBoundingClientRect().left + parseFloat(getComputedStyle(wall).paddingLeft);
-      let best = tiles[0];
-      let gap = Infinity;
-      for (const tile of tiles) {
-        const d = Math.abs(tile.getBoundingClientRect().left - edge);
-        if (d < gap) {
-          gap = d;
-          best = tile;
-        }
-      }
+      const [current] = mobile.matches ? crossing : [];
       tiles.forEach((tile) => {
-        if (tile === best) tile.dataset.air = "";
+        if (tile === current) tile.dataset.air = "";
         else delete tile.dataset.air;
       });
     };
-
-    let scrollFrame = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(scrollFrame);
-      scrollFrame = requestAnimationFrame(pickAir);
-    };
+    const band = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const tile = entry.target as HTMLElement;
+          if (entry.isIntersecting) crossing.add(tile);
+          else crossing.delete(tile);
+        }
+        pickAir();
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    tiles.forEach((tile) => band.observe(tile));
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -124,7 +119,6 @@ export function Multiview({ children, className, feeds }: Props) {
           countUp();
         }
         setClock(live);
-        pickAir();
       },
       { threshold: 0.3 },
     );
@@ -132,15 +126,13 @@ export function Multiview({ children, className, feeds }: Props) {
 
     const onVisibility = () => setClock(live);
     document.addEventListener("visibilitychange", onVisibility);
-    wall.addEventListener("scroll", onScroll, { passive: true });
     mobile.addEventListener("change", pickAir);
 
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
-      cancelAnimationFrame(scrollFrame);
+      band.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
-      wall.removeEventListener("scroll", onScroll);
       mobile.removeEventListener("change", pickAir);
     };
   }, []);
