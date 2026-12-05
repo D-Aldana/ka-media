@@ -14,20 +14,27 @@
   }
 }
 
+/* The portrait is capped to the viewport so the whole introduction lands on
+   one screen; the text column takes whatever width that frees up. */
 .hero {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 96px;
-  padding: 72px var(--pad) 0;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: clamp(48px, 7vw, 120px);
+  padding: 48px var(--pad) 0;
 }
 
 /* `start` keeps the 4:5 crop once the bio grows taller than the portrait.
    Transform only: the page fade already covers opacity, and holding the LCP
    portrait at 0 would delay it. */
-.portrait {
+.shot {
+  position: relative;
   align-self: start;
-  aspect-ratio: 4 / 5;
+  width: min(44vw, calc((100svh - var(--nav-h) - 96px) * 0.8));
   animation: lift 1.1s var(--ease) both;
+}
+
+.portrait {
+  aspect-ratio: 4 / 5;
 }
 
 @keyframes lift {
@@ -44,8 +51,7 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 32px;
-  padding-bottom: 40px;
+  gap: 24px;
 }
 
 .label {
@@ -55,31 +61,34 @@
 }
 
 .name {
-  font-size: clamp(64px, 7vw, 96px);
+  font-size: clamp(64px, 7.5vw, 120px);
   letter-spacing: -0.04em;
   line-height: 0.95;
 }
 
 .quote {
-  font-size: clamp(22px, 2vw, 26px);
+  max-width: 30ch;
+  font-size: clamp(22px, 2vw, 28px);
   line-height: 1.4;
   letter-spacing: -0.4px;
 }
 
 .bio {
+  max-width: 62ch;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  font-size: 17px;
-  line-height: 1.7;
+  gap: 14px;
+  font-size: 16px;
+  line-height: 1.65;
   color: var(--mute);
 }
 
 .clients {
+  max-width: 62ch;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-top: 24px;
+  padding-top: 20px;
   border-top: 1px solid var(--line);
   font-size: 16px;
   line-height: 1.6;
@@ -112,35 +121,215 @@
   }
 }
 
+/* Viewfinder. --vf-spread pushes each bracket out from its corner; it's
+   registered so keyframes and transitions can interpolate it. */
+@property --vf-spread {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.viewfinder {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.acquire,
+.reticle {
+  position: absolute;
+  inset: 7%;
+}
+
+.bracket {
+  position: absolute;
+  width: clamp(18px, 3vw, 34px);
+  aspect-ratio: 1;
+  border: 0 solid var(--fg);
+  transform: translate(
+    calc(var(--sx) * var(--vf-spread)),
+    calc(var(--sy) * var(--vf-spread))
+  );
+}
+
+.tl { top: 0; left: 0; --sx: -1; --sy: -1; border-width: 2px 0 0 2px; }
+.tr { top: 0; right: 0; --sx: 1; --sy: -1; border-width: 2px 2px 0 0; }
+.bl { bottom: 0; left: 0; --sx: -1; --sy: 1; border-width: 0 0 2px 2px; }
+.br { bottom: 0; right: 0; --sx: 1; --sy: 1; border-width: 0 2px 2px 0; }
+
+.focus {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: var(--live);
+}
+
+/* Starts once the page fade is mostly in: hunt past focus, back off, lock,
+   confirm in live red, fire, then clear the frame. */
+.acquire {
+  animation:
+    hunt 0.9s var(--ease) 0.3s both,
+    clear 0.5s cubic-bezier(0.3, 0, 1, 1) 1.9s forwards;
+}
+
+.acquire .bracket {
+  animation: confirm 0.5s ease-out 1.1s both;
+}
+
+.acquire .focus {
+  animation: pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) 1.1s both;
+}
+
+@keyframes hunt {
+  from {
+    opacity: 0;
+    --vf-spread: 48px;
+  }
+  20% {
+    opacity: 1;
+  }
+  55% {
+    --vf-spread: -10px;
+  }
+  78% {
+    --vf-spread: 5px;
+  }
+  to {
+    opacity: 1;
+    --vf-spread: 0px;
+  }
+}
+
+@keyframes confirm {
+  0%,
+  100% {
+    border-color: var(--fg);
+  }
+  12%,
+  60% {
+    border-color: var(--live);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes clear {
+  to {
+    opacity: 0;
+    --vf-spread: 12px;
+  }
+}
+
+/* Two curtains meet in the middle and part again — one frame, taken. */
+.shutter {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--bg), var(--bg)) top / 100% 50% no-repeat,
+    linear-gradient(var(--bg), var(--bg)) bottom / 100% 50% no-repeat;
+  opacity: 0;
+  animation: shutter 0.24s ease-in-out 1.4s;
+}
+
+@keyframes shutter {
+  from {
+    opacity: 1;
+    background-size: 100% 0%;
+  }
+  45%,
+  55% {
+    opacity: 1;
+    background-size: 100% 50%;
+  }
+  to {
+    opacity: 1;
+    background-size: 100% 0%;
+  }
+}
+
+/* Hover re-acquires with a transition, so leaving never replays the intro. */
+.reticle {
+  --vf-spread: 18px;
+  opacity: 0;
+  transition:
+    opacity 0.2s ease-out,
+    --vf-spread 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.reticle .focus {
+  transform: scale(0);
+  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.2s;
+}
+
+@media (hover: hover) {
+  .shot:hover .reticle {
+    --vf-spread: 0px;
+    opacity: 1;
+  }
+
+  .shot:hover .reticle .focus {
+    transform: none;
+  }
+}
+
+/* Heading pinned on the left, the sports as a lineup sheet on the right. */
 .services {
-  padding: 140px var(--pad) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  column-gap: 32px;
+  align-items: start;
+  padding: 160px var(--pad) 0;
+}
+
+.servicesHead {
+  position: sticky;
+  top: calc(var(--nav-h) + 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .heading {
-  margin-bottom: 48px;
   font-size: 56px;
   letter-spacing: -2px;
   line-height: 1.02;
 }
 
 .serviceList {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 32px;
+  border-bottom: 1px solid var(--line);
 }
 
 .service {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding-top: 24px;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) minmax(0, 0.8fr);
+  align-items: center;
+  column-gap: 24px;
+  padding: 28px 0;
   border-top: 1px solid var(--line);
 }
 
+.service > .label {
+  transition: color 0.2s ease-out;
+}
+
 .serviceTitle {
-  font-size: 26px;
+  font-size: clamp(40px, 5.2vw, 80px);
   font-weight: 500;
-  letter-spacing: -0.6px;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  transition: transform 0.35s var(--ease);
 }
 
 .serviceText {
@@ -149,29 +338,89 @@
   color: var(--mute);
 }
 
+@media (hover: hover) {
+  .service:hover > .label {
+    color: var(--live);
+  }
+
+  .service:hover .serviceTitle {
+    transform: translateX(16px);
+  }
+}
+
 .photos {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
   gap: 24px;
-  padding: 140px var(--pad) 0;
+  padding: 160px var(--pad) 0;
 }
 
 .photo {
   aspect-ratio: 4 / 5;
 }
 
+/* Each print develops as it scrolls in: blown-out monochrome settling into
+   the final exposure, just behind the card's own rise. */
+@keyframes develop {
+  from {
+    filter: grayscale(1) brightness(1.7) contrast(0.6);
+    transform: scale(1.08);
+  }
+  80%,
+  to {
+    filter: none;
+    transform: none;
+  }
+}
+
+/* Named on the card: the image's own clipped frame is a scroll container, so
+   an anonymous view() on the image would track that instead of the page. */
+@supports (animation-timeline: view()) {
+  .photo {
+    view-timeline: --print block;
+  }
+
+  .develop {
+    animation: develop auto ease-out both;
+    animation-timeline: --print;
+    animation-range: cover 60px cover 380px;
+  }
+}
+
+/* Focus pull: the print under the cursor stays sharp and lifts; the others
+   fall out of focus behind it, like a lens racking between subjects. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .photo {
+    transition:
+      filter 0.35s var(--ease),
+      opacity 0.35s var(--ease),
+      transform 0.45s var(--ease);
+  }
+
+  .photos:has(.photo:hover) .photo:not(:hover) {
+    filter: blur(4px) saturate(0.7);
+    opacity: 0.55;
+    transform: scale(0.97);
+  }
+
+  .photos .photo:hover {
+    transform: translateY(-8px);
+  }
+}
+
 .cta {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
   gap: 32px;
-  padding: 160px var(--pad) 0;
+  margin: 140px var(--pad) 0;
+  padding-top: 48px;
+  border-top: 1px solid var(--line);
 }
 
 .ctaHeading {
-  max-width: 10ch;
-  font-size: clamp(48px, 6vw, 88px);
+  font-size: clamp(48px, 11vw, 176px);
   letter-spacing: -0.04em;
   line-height: 1;
 }
@@ -187,6 +436,10 @@
     padding-top: 32px;
   }
 
+  .shot {
+    width: auto;
+  }
+
   .intro {
     gap: 24px;
     padding-bottom: 0;
@@ -197,22 +450,33 @@
   }
 
   .services {
+    grid-template-columns: 1fr;
+    row-gap: 28px;
     padding-top: 72px;
   }
 
+  .servicesHead {
+    position: static;
+    gap: 10px;
+  }
+
   .heading {
-    margin-bottom: 28px;
     font-size: 36px;
     letter-spacing: -1.4px;
   }
 
-  .serviceList {
-    display: flex;
-    flex-direction: column;
+  .service {
+    grid-template-columns: 40px minmax(0, 1fr);
+    row-gap: 8px;
+    padding: 18px 0;
+  }
+
+  .serviceText {
+    grid-column: 2;
   }
 
   .serviceTitle {
-    font-size: 22px;
+    font-size: 32px;
   }
 
   /* Swipe row, already full width — its own padding is the page gutter, and
@@ -231,24 +495,74 @@
     display: none;
   }
 
-  .photo {
+  .print {
     width: 260px;
     flex-shrink: 0;
     scroll-snap-align: start;
+  }
+
+  /* The row is its own sideways scroller here, so prints develop as you swipe. */
+  @supports (animation-timeline: view()) {
+    .photo {
+      view-timeline-axis: inline;
+    }
+
+    .develop {
+      animation-range: cover 0px cover 220px;
+    }
+
+    /* No hover on touch: whichever print is mid-row is the one in focus. */
+    .photo {
+      animation: rack auto ease-in-out both;
+      animation-timeline: --print;
+    }
   }
 
   .cta {
     flex-direction: column;
     align-items: flex-start;
     gap: 20px;
-    padding-top: 72px;
+    margin-top: 72px;
+    padding-top: 32px;
   }
 
   .ctaHeading {
-    max-width: none;
+    font-size: 56px;
   }
 
   .ctaAction {
     align-self: stretch;
+  }
+}
+
+@keyframes rack {
+  from,
+  to {
+    filter: blur(3px) saturate(0.7);
+    opacity: 0.6;
+  }
+  35%,
+  65% {
+    filter: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot,
+  .develop,
+  .photo {
+    animation: none;
+  }
+
+
+  .acquire,
+  .shutter {
+    display: none;
+  }
+
+  .reticle,
+  .reticle .focus {
+    transition: none;
   }
 }
