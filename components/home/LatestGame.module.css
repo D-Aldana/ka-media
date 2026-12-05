@@ -19,10 +19,40 @@
   max-width: 560px;
 }
 
+/* A broadcast lower third: a live edge, then the strip wipes out from it. */
 .label {
+  position: relative;
+  align-self: flex-start;
+  padding-left: 3px;
   font-family: var(--font-mono);
   font-size: 14px;
   color: var(--mute);
+}
+
+.edge {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--live);
+}
+
+.strip {
+  display: block;
+  padding: 7px 12px;
+  background: var(--tile);
+  white-space: pre-wrap;
+}
+
+/* `clip`, not `hidden`: a hidden box would become the scroll container the
+   view timeline measures against. */
+.cell {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: bottom;
+}
+
+.cell > span {
+  display: block;
 }
 
 .title {
@@ -43,6 +73,16 @@
   font-weight: 500;
 }
 
+.arrow {
+  display: inline-block;
+  transition: transform 0.09s var(--ease);
+}
+
+.watch:hover .arrow,
+.watch:focus-visible .arrow {
+  transform: translateX(4px);
+}
+
 .mini {
   width: 360px;
   height: 640px;
@@ -53,6 +93,113 @@
 .fill {
   width: 100%;
   height: 100%;
+}
+
+/* Scrubbed by one shared timeline on the text column, so the edge, strip,
+   digits and copy land in order. Offsets are lengths into `cover`, as in
+   Reveal; a scroll timeline ignores delays. */
+@supports (animation-timeline: view()) {
+  .text {
+    view-timeline: --latest block;
+  }
+
+  .edge,
+  .strip,
+  .cell > span,
+  .title,
+  .blurb,
+  .watch {
+    animation-fill-mode: both;
+    animation-duration: auto;
+    animation-timing-function: var(--ease);
+    animation-timeline: --latest;
+  }
+
+  .edge {
+    animation-name: edge-drop;
+    animation-range: cover 0px cover 50px;
+  }
+
+  .strip {
+    animation-name: strip-wipe;
+    animation-range: cover 40px cover 150px;
+  }
+
+  .cell > span {
+    animation-name: digit-roll;
+    animation-range: cover calc(120px + var(--i) * 6px)
+      cover calc(170px + var(--i) * 6px);
+  }
+
+  .title {
+    animation-name: copy-rise;
+    animation-range: cover 70px cover 250px;
+  }
+
+  .blurb {
+    animation-name: copy-rise;
+    animation-range: cover 95px cover 275px;
+  }
+
+  .watch {
+    animation-name: copy-rise;
+    animation-range: cover 120px cover 300px;
+  }
+}
+
+@keyframes edge-drop {
+  from {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  to {
+    transform: none;
+    transform-origin: top;
+  }
+}
+
+@keyframes strip-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes digit-roll {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes copy-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge,
+  .strip,
+  .cell > span,
+  .title,
+  .blurb,
+  .watch {
+    animation: none;
+  }
+
+  .arrow {
+    transition: none;
+  }
 }
 
 @media (max-width: 860px) {

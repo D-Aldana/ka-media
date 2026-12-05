@@ -12,8 +12,22 @@ type Props = {
   settings: Settings;
 };
 
+/** Each character in its own cell so it can roll in like a scoreboard digit. */
+function Roll({ text, from }: { text: string; from: number }) {
+  return [...text].map((char, at) => (
+    <span
+      key={at}
+      className={styles.cell}
+      style={{ "--i": from + at } as React.CSSProperties}
+    >
+      <span>{char}</span>
+    </span>
+  ));
+}
+
 export function LatestGame({ game, settings }: Props) {
   const href = `/work/${game.slug}`;
+  const date = formatDate(game.date);
 
   return (
     <section
@@ -22,9 +36,16 @@ export function LatestGame({ game, settings }: Props) {
       data-segment={`Latest · ${game.sport}`}
     >
       <div className={styles.inner}>
-        <Reveal className={styles.text}>
+        <div className={styles.text}>
           <span className={styles.label}>
-            latest · {game.code} · {game.sport} · {formatDate(game.date)}
+            <span className="sr-only">
+              latest · {game.code} · {game.sport} · {date}
+            </span>
+            <span className={styles.edge} aria-hidden />
+            <span className={styles.strip} aria-hidden>
+              latest · <Roll text={game.code} from={0} /> · {game.sport} ·{" "}
+              <Roll text={date} from={game.code.length} />
+            </span>
           </span>
           <h2 className={styles.title}>{game.title}</h2>
           {game.blurb && <p className={styles.blurb}>{game.blurb}</p>}
@@ -33,9 +54,9 @@ export function LatestGame({ game, settings }: Props) {
             className={styles.watch}
             transitionTypes={NAV.forward}
           >
-            Watch the story →
+            Watch the story <span className={styles.arrow}>→</span>
           </UnderlineLink>
-        </Reveal>
+        </div>
 
         <Reveal className={styles.mini}>
           <MiniStory
