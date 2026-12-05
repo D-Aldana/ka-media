@@ -24,6 +24,7 @@
 
   .cta {
     display: flex;
+    width: auto;
     margin: 0 var(--pad);
   }
 }
