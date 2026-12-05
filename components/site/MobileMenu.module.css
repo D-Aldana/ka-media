@@ -7,6 +7,61 @@
   justify-content: center;
 }
 
+/*
+ * Burger ↔ X in two beats. Opening: the lines meet in the middle, then turn.
+ * Closing: they turn back, then part. Individual transform properties, so
+ * each beat gets its own timing.
+ */
+.icon {
+  position: relative;
+  width: 22px;
+  height: 14px;
+}
+
+.line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 22px;
+  height: 1.6px;
+  margin-top: -0.8px;
+  background: currentColor;
+  transition:
+    rotate 0.18s var(--ease),
+    translate 0.18s var(--ease) 0.14s,
+    scale 0.18s var(--ease) 0.14s;
+}
+
+.line:first-child {
+  translate: 0 -6px;
+}
+
+/* The shorter, right-aligned bottom line of the burger. */
+.line:last-child {
+  translate: 3px 6px;
+  scale: 0.727 1;
+}
+
+.burger[aria-expanded="true"] .line,
+.open .close .line {
+  translate: 0 0;
+  scale: 0.8 1;
+  transition:
+    translate 0.18s var(--ease),
+    scale 0.18s var(--ease),
+    rotate 0.2s var(--ease) 0.14s;
+}
+
+.burger[aria-expanded="true"] .line:first-child,
+.open .close .line:first-child {
+  rotate: 45deg;
+}
+
+.burger[aria-expanded="true"] .line:last-child,
+.open .close .line:last-child {
+  rotate: -45deg;
+}
+
 .panel {
   position: fixed;
   inset: 0;
@@ -111,6 +166,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .line {
+    transition: none !important;
+  }
+
   .links a {
     opacity: 1;
     transform: none;
