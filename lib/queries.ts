@@ -94,6 +94,10 @@ export const HOME_QUERY = defineQuery(`{
   "sports": [
   ${SPORT_COUNTS}
   ],
+  "total": count(*[${VISIBLE}]),
+  "crawl": *[${VISIBLE}] | ${ORDER}[0...12]{
+    _id, title, "slug": slug.current, sport, date, statLine
+  },
   "latest": coalesce(
     *[${VISIBLE} && _id == *[_type == "settings"][0].latestGame._ref][0]{${FULL_GAME}},
     *[${VISIBLE}] | ${ORDER}[0]{${FULL_GAME}}

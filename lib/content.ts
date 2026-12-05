@@ -17,6 +17,7 @@ import {
 import type {
   AboutPage,
   ContactPage,
+  CrawlItem,
   FaqItem,
   GamePage,
   FeaturedGame,
@@ -282,11 +283,26 @@ export async function getSettings(): Promise<Settings> {
   };
 }
 
+type RawCrawlItem = Omit<CrawlItem, "statLine"> & { statLine?: string | null };
+
+function toCrawlItem(raw: RawCrawlItem): CrawlItem {
+  return {
+    _id: raw._id,
+    title: raw.title,
+    slug: raw.slug,
+    sport: raw.sport,
+    date: raw.date,
+    statLine: raw.statLine ?? null,
+  };
+}
+
 export async function getHomeData(): Promise<HomeData> {
   if (!isSanityConfigured) {
     return {
       featured: placeholder.featured,
       sports: placeholder.sports,
+      total: placeholder.games.length,
+      crawl: placeholder.games.map(toCrawlItem),
       latest: placeholder.latest,
       about: placeholder.about,
     };
@@ -295,6 +311,8 @@ export async function getHomeData(): Promise<HomeData> {
   const raw = await fetchFrom<{
     featured: RawFeatured[] | null;
     sports: { sport: Sport; count: number; cover: RawImage | null }[] | null;
+    total: number | null;
+    crawl: RawCrawlItem[] | null;
     latest: RawGame | null;
     about: {
       name: string | null;
@@ -317,6 +335,8 @@ export async function getHomeData(): Promise<HomeData> {
   return {
     featured: (raw.featured ?? []).map(toFeatured),
     sports,
+    total: raw.total ?? 0,
+    crawl: (raw.crawl ?? []).map(toCrawlItem),
     latest: raw.latest ? toGame(raw.latest) : null,
     about: {
       name: raw.about?.name ?? "",

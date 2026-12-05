@@ -203,9 +203,23 @@ export type Settings = {
   };
 };
 
+/** One item in the home chyron's crawl: just what a ticker line prints. */
+export type CrawlItem = {
+  _id: string;
+  title: string;
+  slug: string;
+  sport: Sport;
+  date: string;
+  statLine: string | null;
+};
+
 export type HomeData = {
   featured: FeaturedGame[];
   sports: SportSummary[];
+  /** Every visible game, `other` included — the score bug's GP. */
+  total: number;
+  /** The newest games, for the chyron's crawl. */
+  crawl: CrawlItem[];
   latest: LatestGame | null;
   about: AboutSummary;
 };

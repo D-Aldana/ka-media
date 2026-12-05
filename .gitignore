@@ -55,3 +55,6 @@ docs/
 # generated and re-created by `next dev`
 AGENTS.md
 CLAUDE.md
+
+# brag launch videos
+/brag-output/

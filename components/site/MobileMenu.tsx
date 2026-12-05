@@ -96,17 +96,7 @@ export function MobileMenu({ settings }: { settings: Settings }) {
           aria-label="Close menu"
           onClick={close}
         >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            aria-hidden="true"
-          >
-            <path d="M4 4l12 12M16 4L4 16" />
-          </svg>
+          <MenuIcon />
         </button>
       </div>
 
@@ -145,17 +135,7 @@ export function MobileMenu({ settings }: { settings: Settings }) {
         aria-controls="mobile-menu"
         onClick={() => setOpen(true)}
       >
-        <svg
-          width="22"
-          height="14"
-          viewBox="0 0 22 14"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          aria-hidden="true"
-        >
-          <path d="M0 1h22M6 13h16" />
-        </svg>
+        <MenuIcon />
       </button>
 
       {/* The header's view-transition-name makes it the containing block for
@@ -163,5 +143,19 @@ export function MobileMenu({ settings }: { settings: Settings }) {
           to hang off the body to cover the viewport. */}
       {mounted && createPortal(panel, document.body)}
     </>
+  );
+}
+
+/**
+ * Two lines that fold into an X. The header's burger and the panel's close
+ * button share this and sit in the same spot, so as the panel fades over the
+ * header the pair reads as one button morphing.
+ */
+function MenuIcon() {
+  return (
+    <span className={styles.icon} aria-hidden="true">
+      <span className={styles.line} />
+      <span className={styles.line} />
+    </span>
   );
 }
