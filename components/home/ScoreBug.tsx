@@ -5,8 +5,8 @@ import { formatDate } from "@/lib/format";
 import { NAV } from "@/lib/transitions";
 import type { CrawlItem, Sport } from "@/lib/types";
 
+import { Bug } from "./Bug";
 import { BugDock } from "./BugDock";
-import { LocalClock } from "./LocalClock";
 import styles from "./ScoreBug.module.css";
 
 /** Broadcast-style sport abbreviations for the crawl's tags. */
@@ -46,7 +46,7 @@ export function ScoreBug({ total, location, crawl }: Props) {
         );
 
   return (
-    <BugDock bug={<Bug total={total} location={location} />}>
+    <BugDock total={total} location={location}>
       <div className={styles.chyron}>
         <Bug total={total} location={location} />
 
@@ -95,32 +95,5 @@ export function ScoreBug({ total, location, crawl }: Props) {
         )}
       </div>
     </BugDock>
-  );
-}
-
-function Bug({ total, location }: Pick<Props, "total" | "location">) {
-  return (
-  <div className={styles.bug}>
-    <div className={styles.top}>
-      <span className={styles.mark}>KA</span>
-      <span className={styles.name}>Media</span>
-      <span className={styles.gp}>
-        {String(total).padStart(2, "0")}
-        <span className={styles.unit} aria-hidden>
-          GP
-        </span>
-        <span className="sr-only"> games photographed</span>
-      </span>
-    </div>
-    <div className={styles.bottom}>
-      {location && (
-        <span className={styles.where}>
-          <span className={styles.dot} aria-hidden />
-          {location}
-        </span>
-      )}
-      <LocalClock className={styles.clock} />
-    </div>
-  </div>
   );
 }

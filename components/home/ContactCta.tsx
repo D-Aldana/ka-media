@@ -8,7 +8,7 @@ import styles from "./ContactCta.module.css";
 
 export function ContactCta({ settings }: { settings: Settings }) {
   return (
-    <section className={styles.section}>
+    <section className={styles.section} data-segment="end">
       <Reveal>
         <span className={styles.label}>contact</span>
       </Reveal>

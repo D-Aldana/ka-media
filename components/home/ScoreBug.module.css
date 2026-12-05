@@ -1,7 +1,6 @@
 /* A broadcast lower third: score bug left, crawl right, wiping in from the
    left the way a graphic comes on air. */
 .chyron {
-  --live: #e24b4a;
   display: flex;
   align-items: stretch;
   height: 64px;
@@ -75,9 +74,17 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+}
+
+.readout {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: wipe 0.45s var(--ease) both;
 }
 
 .dot {
+  flex: none;
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -248,7 +255,8 @@
 @media (prefers-reduced-motion: reduce) {
   .chyron,
   .dot,
-  .belt {
+  .belt,
+  .readout {
     animation: none;
   }
 

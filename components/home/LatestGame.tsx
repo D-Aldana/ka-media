@@ -16,7 +16,11 @@ export function LatestGame({ game, settings }: Props) {
   const href = `/work/${game.slug}`;
 
   return (
-    <section className={styles.section} id="latest">
+    <section
+      className={styles.section}
+      id="latest"
+      data-segment={`Latest · ${game.sport}`}
+    >
       <div className={styles.inner}>
         <Reveal className={styles.text}>
           <span className={styles.label}>

@@ -107,7 +107,7 @@ export function AboutCredential({ about, settings }: Props) {
   const code = bars(about.name);
 
   return (
-    <section className={styles.section}>
+    <section className={styles.section} data-segment="About">
       <Reveal className={styles.copy}>
         <span className={styles.label}>about</span>
         <h2 className={styles.heading}>
