@@ -52,12 +52,15 @@ export default async function AboutPage() {
     <PageTransition>
       <div className={styles.page} data-route="about">
         <section className={styles.hero}>
-          <CoverImage
-            image={about.portrait}
-            className={styles.portrait}
-            sizes="(max-width: 860px) calc(100vw - 32px), 45vw"
-            priority
-          />
+          <div className={styles.shot}>
+            <CoverImage
+              image={about.portrait}
+              className={styles.portrait}
+              sizes="(max-width: 860px) calc(100vw - 32px), 45vw"
+              priority
+            />
+            <Viewfinder />
+          </div>
 
           <div className={styles.intro}>
             <span className={`${styles.label} ${styles.rise} ${styles.d1}`}>
@@ -84,7 +87,8 @@ export default async function AboutPage() {
         </section>
 
         <section className={styles.services}>
-          <Reveal>
+          <Reveal className={styles.servicesHead}>
+            <span className={styles.label}>lineup</span>
             <h2 className={styles.heading}>What I shoot</h2>
           </Reveal>
           <Reveal className={styles.serviceList} stagger>
@@ -94,20 +98,26 @@ export default async function AboutPage() {
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <h3 className={styles.serviceTitle}>{service.title}</h3>
-                <p className={styles.serviceText}>{service.description}</p>
+                {service.description && (
+                  <p className={styles.serviceText}>{service.description}</p>
+                )}
               </div>
             ))}
           </Reveal>
         </section>
 
         <Reveal className={styles.photos} stagger>
+          {/* Three layers, one animation each: the wrapper rises in, the frame
+              takes the focus pull, the image develops. */}
           {about.photos.slice(0, 3).map((photo, index) => (
-            <CoverImage
-              key={photo?.url ?? index}
-              image={photo}
-              className={styles.photo}
-              sizes="(max-width: 860px) 260px, 30vw"
-            />
+            <div key={photo?.url ?? index} className={styles.print}>
+              <CoverImage
+                image={photo}
+                className={styles.photo}
+                imageClassName={styles.develop}
+                sizes="(max-width: 860px) 260px, 30vw"
+              />
+            </div>
           ))}
         </Reveal>
 
@@ -123,5 +133,34 @@ export default async function AboutPage() {
         </section>
       </div>
     </PageTransition>
+  );
+}
+
+/** The portrait is "taken" on arrival: focus hunts, locks, the shutter fires.
+    A second reticle re-acquires on hover without replaying the intro. */
+function Viewfinder() {
+  return (
+    <span className={styles.viewfinder} aria-hidden="true">
+      <span className={styles.acquire}>
+        <Brackets />
+        <span className={styles.focus} />
+      </span>
+      <span className={styles.shutter} />
+      <span className={styles.reticle}>
+        <Brackets />
+        <span className={styles.focus} />
+      </span>
+    </span>
+  );
+}
+
+function Brackets() {
+  return (
+    <>
+      <span className={`${styles.bracket} ${styles.tl}`} />
+      <span className={`${styles.bracket} ${styles.tr}`} />
+      <span className={`${styles.bracket} ${styles.bl}`} />
+      <span className={`${styles.bracket} ${styles.br}`} />
+    </>
   );
 }
